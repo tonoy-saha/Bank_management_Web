@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bank Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HOME -->
+  <div id="s-home" class="screen active">
+    <div class="hero">
+      <div class="bank-icon">🏦</div>
+      <h1>Bank Management System</h1>
+      <p class="tagline">Secure. Simple. Reliable.</p>
+      <button class="btn btn-primary" onclick="show('s-login-choice')">Get Started</button>
+    </div>
+  </div>
+
+  <!-- LOGIN CHOICE -->
+  <div id="s-login-choice" class="screen">
+    <div class="card center-card">
+      <h2>Welcome</h2>
+      <p class="subtitle">How would you like to continue?</p>
+      <button class="btn btn-primary" onclick="show('s-admin-login')">🔐 Admin Login</button>
+      <button class="btn btn-outline" onclick="show('s-user-login')">👤 User Login</button>
+      <button class="btn btn-ghost" onclick="show('s-home')">← Back</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="s-admin-login" class="screen">
+    <div class="card center-card">
+      <h2>Admin Login</h2>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="ad-user" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="ad-pass" placeholder="••••" />
+      </div>
+      <button class="btn btn-primary" onclick="doAdminLogin()">Login</button>
+      <button class="btn btn-ghost" onclick="show('s-login-choice')">← Back</button>
+      <div id="ad-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- USER LOGIN -->
+  <div id="s-user-login" class="screen">
+    <div class="card center-card">
+      <h2>User Login</h2>
+      <div class="form-group">
+        <label>Account Number</label>
+        <input type="number" id="ul-accno" placeholder="e.g. 1001" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="ul-pass" placeholder="••••" />
+      </div>
+      <button class="btn btn-primary" onclick="doUserLogin()">Login</button>
+      <button class="btn btn-ghost" onclick="show('s-login-choice')">← Back</button>
+      <div id="ul-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MENU -->
+  <div id="s-admin-menu" class="screen">
+    <div class="topbar">
+      <div class="topbar-title">🛡️ Admin Panel</div>
+      <button class="btn btn-ghost small" onclick="show('s-login-choice')">Logout</button>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card" onclick="show('s-create-acc')">
+        <div class="menu-icon">➕</div>
+        <div class="menu-label">Create Account</div>
+      </div>
+      <div class="menu-card" onclick="showAllAccounts()">
+        <div class="menu-icon">👥</div>
+        <div class="menu-label">All Accounts</div>
+      </div>
+      <div class="menu-card" onclick="show('s-delete-acc')">
+        <div class="menu-icon">🗑️</div>
+        <div class="menu-label">Delete Account</div>
+      </div>
+      <div class="menu-card" onclick="saveToFile()">
+        <div class="menu-icon">💾</div>
+        <div class="menu-label">Save Data File</div>
+      </div>
+      <div class="menu-card" onclick="triggerLoad()">
+        <div class="menu-icon">📂</div>
+        <div class="menu-label">Load Data File</div>
+      </div>
+    </div>
+    <input type="file" id="file-input" accept=".json" style="display:none" onchange="loadFromFile(event)" />
+    <div id="admin-msg" class="msg" style="margin:1rem"></div>
+  </div>
+
+  <!-- CREATE ACCOUNT -->
+  <div id="s-create-acc" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost small" onclick="show('s-admin-menu')">← Back</button>
+      <div class="topbar-title">Create Account</div>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="ca-name" placeholder="Enter full name" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="ca-pass" placeholder="Set a password" />
+      </div>
+      <div class="form-group">
+        <label>Initial Deposit (BDT)</label>
+        <input type="number" id="ca-bal" placeholder="0.00" value="0" min="0" />
+      </div>
+      <button class="btn btn-success" onclick="doCreateAccount()">Create Account</button>
+      <div id="ca-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- ALL ACCOUNTS -->
+  <div id="s-all-accs" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost small" onclick="show('s-admin-menu')">← Back</button>
+      <div class="topbar-title">All Accounts</div>
+    </div>
+    <div class="card">
+      <div id="all-accs-list"></div>
+    </div>
+  </div>
+
+  <!-- DELETE ACCOUNT -->
+  <div id="s-delete-acc" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost small" onclick="show('s-admin-menu')">← Back</button>
+      <div class="topbar-title">Delete Account</div>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label>Account Number</label>
+        <input type="number" id="del-accno" placeholder="Enter account number" />
+      </div>
+      <button class="btn btn-outline" onclick="findForDelete()">Find Account</button>
+      <div id="del-preview" style="display:none; margin-top:1rem;">
+        <div id="del-info" class="info-box"></div>
+        <button class="btn btn-danger" onclick="confirmDelete()">✓ Confirm Delete</button>
+      </div>
+      <div id="del-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- USER MENU -->
+  <div id="s-user-menu" class="screen">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="um-name">Welcome</div>
+        <div class="topbar-sub" id="um-accno">Account #</div>
+      </div>
+      <button class="btn btn-ghost small" onclick="show('s-login-choice')">Logout</button>
+    </div>
+    <div class="balance-card">
+      <div class="balance-label">Current Balance</div>
+      <div class="balance-amount" id="um-balance">0.00 BDT</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card green" onclick="openDeposit()">
+        <div class="menu-icon">⬇️</div>
+        <div class="menu-label">Deposit</div>
+      </div>
+      <div class="menu-card red" onclick="openWithdraw()">
+        <div class="menu-icon">⬆️</div>
+        <div class="menu-label">Withdraw</div>
+      </div>
+      <div class="menu-card blue" onclick="openTransfer()">
+        <div class="menu-icon">↔️</div>
+        <div class="menu-label">Transfer</div>
+      </div>
+      <div class="menu-card" onclick="showHistory()">
+        <div class="menu-icon">📋</div>
+        <div class="menu-label">History</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPOSIT -->
+  <div id="s-deposit" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost small" onclick="goUserMenu()">← Back</button>
+      <div class="topbar-title">Deposit Money</div>
+    </div>
+    <div class="card">
+      <div class="current-bal-row">Balance: <strong id="dep-bal">0.00 BDT</strong></div>
+      <div class="form-group">
+        <label>Amount (BDT)</label>
+        <input type="number" id="dep-amt" placeholder="Enter amount" min="1" />
+      </div>
+      <button class="btn btn-success" onclick="doDeposit()">Deposit</button>
+      <div id="dep-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- WITHDRAW -->
+  <div id="s-withdraw" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost small" onclick="goUserMenu()">← Back</button>
+      <div class="topbar-title">Withdraw Money</div>
+    </div>
+    <div class="card">
+      <div class="current-bal-row">Balance: <strong id="wd-bal">0.00 BDT</strong></div>
+      <div class="form-group">
+        <label>Amount (BDT)</label>
+        <input type="number" id="wd-amt" placeholder="Enter amount" min="1" />
+      </div>
+      <button class="btn btn-danger" onclick="doWithdraw()">Withdraw</button>
+      <div id="wd-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- TRANSFER -->
+  <div id="s-transfer" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost small" onclick="goUserMenu()">← Back</button>
+      <div class="topbar-title">Transfer Money</div>
+    </div>
+    <div class="card">
+      <div class="current-bal-row">Balance: <strong id="tr-bal">0.00 BDT</strong></div>
+      <div class="form-group">
+        <label>Receiver Account Number</label>
+        <input type="number" id="tr-accno" placeholder="Enter account number" />
+      </div>
+      <div class="form-group">
+        <label>Amount (BDT)</label>
+        <input type="number" id="tr-amt" placeholder="Enter amount" min="1" />
+      </div>
+      <button class="btn btn-primary" onclick="doTransfer()">Transfer</button>
+      <div id="tr-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- TRANSACTION HISTORY -->
+  <div id="s-history" class="screen">
+    <div class="topbar">
+      <button class="btn btn-ghost small" onclick="goUserMenu()">← Back</button>
+      <div class="topbar-title">Transaction History</div>
+    </div>
+    <div class="card">
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
